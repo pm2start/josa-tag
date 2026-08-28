@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>josa-tag — 한국어 조사 자동 교정 플레이그라운드</title>
+    <meta
+      name="description"
+      content="한국어 조사(을/를, 이/가, 은/는…)를 받침에 맞게 자동 선택. 템플릿 태그, 병기 표기 교정, i18next 플러그인."
+    />
+    <style>
+      :root {
+        --bg: #faf9f7;
+        --card: #ffffff;
+        --ink: #1a1a1a;
+        --muted: #6b6b6b;
+        --accent: #2563eb;
+        --accent-soft: #dbeafe;
+        --ok: #16a34a;
+        --border: #e5e2dc;
+        --code-bg: #f3f1ed;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16181d;
+          --card: #1f2229;
+          --ink: #e8e6e3;
+          --muted: #9a9a9a;
+          --accent: #60a5fa;
+          --accent-soft: #1e3a5f;
+          --ok: #4ade80;
+          --border: #2e323b;
+          --code-bg: #262a33;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+          "Noto Sans KR", "Malgun Gothic", sans-serif;
+        line-height: 1.6;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 3rem 1.25rem 5rem;
+      }
+      h1 {
+        font-size: 2.2rem;
+        margin: 0 0 0.25rem;
+        letter-spacing: -0.02em;
+      }
+      h1 .tag {
+        color: var(--accent);
+      }
+      .tagline {
+        color: var(--muted);
+        margin: 0 0 1rem;
+        font-size: 1.05rem;
+      }
+      .links {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        margin-bottom: 2.5rem;
+      }
+      .links a,
+      .install {
+        display: inline-block;
+        padding: 0.35rem 0.8rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 0.88rem;
+      }
+      .links a:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .install {
+        font-family: ui-monospace, Consolas, monospace;
+      }
+      section {
+        margin-bottom: 2.75rem;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin: 0 0 0.2rem;
+      }
+      .desc {
+        color: var(--muted);
+        font-size: 0.92rem;
+        margin: 0 0 0.9rem;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.1rem 1.2rem;
+      }
+      textarea,
+      input[type="text"] {
+        width: 100%;
+        padding: 0.55rem 0.7rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.95rem;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 3.2rem;
+        font-family: ui-monospace, Consolas, monospace;
+      }
+      textarea:focus,
+      input:focus,
+      select:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+        border-color: transparent;
+      }
+      select {
+        padding: 0.55rem 0.7rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.95rem;
+      }
+      label {
+        font-size: 0.8rem;
+        color: var(--muted);
+        display: block;
+        margin-bottom: 0.25rem;
+      }
+      .row {
+        display: flex;
+        gap: 0.7rem;
+        flex-wrap: wrap;
+        margin-top: 0.8rem;
+      }
+      .row > div {
+        flex: 1 1 140px;
+      }
+      .out {
+        margin-top: 0.9rem;
+        padding: 0.8rem 1rem;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        font-size: 1.08rem;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      .out .lbl {
+        display: block;
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-bottom: 0.15rem;
+      }
+      .chips {
+        display: flex;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+        margin-top: 0.8rem;
+      }
+      .chips button {
+        padding: 0.28rem 0.7rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.84rem;
+        cursor: pointer;
+      }
+      .chips button:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .batchim {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-top: 0.5rem;
+      }
+      code {
+        background: var(--code-bg);
+        padding: 0.1em 0.35em;
+        border-radius: 5px;
+        font-size: 0.88em;
+      }
+      footer {
+        color: var(--muted);
+        font-size: 0.85rem;
+        border-top: 1px solid var(--border);
+        padding-top: 1.2rem;
+      }
+      footer a {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>josa<span class="tag">-tag</span></h1>
+      <p class="tagline">
+        한국어 조사, 이제 아무거나 쓰세요. 받침을 보고 알아서 맞춰드립니다.
+      </p>
+      <div class="links">
+        <span class="install">npm install josa-tag</span>
+        <a href="https://github.com/pm2start/josa-tag">GitHub</a>
+        <a href="https://www.npmjs.com/package/josa-tag">npm</a>
+      </div>
+
+      <section>
+        <h2>메시지 템플릿 교정 — <code>fix(text, values)</code></h2>
+        <p class="desc">
+          i18n 카탈로그처럼 <code>{key}</code> 플레이스홀더가 든 문자열에 값을
+          채우면, <code>이(가)</code> 병기든 단독 조사든 알아서 교정합니다. 값을
+          바꿔보세요.
+        </p>
+        <div class="card">
+          <label for="tpl"
+            >메시지 (플레이스홀더를 추가하면 입력칸이 생깁니다)</label
+          >
+          <textarea id="tpl" rows="2" spellcheck="false">
+{name}이(가) {item}을(를) 들고 {city}로 떠났다</textarea
+          >
+          <div class="row" id="tpl-values"></div>
+          <div class="out">
+            <span class="lbl">결과</span><span id="tpl-out"></span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>문장 통째로 교정 — <code>fix(text)</code></h2>
+        <p class="desc">
+          이미 써둔 문장의 병기 표기(<code>이(가)</code>, <code>을(를)</code>,
+          <code>(으)로</code>…)를 앞 단어에 맞게 바꿉니다.
+        </p>
+        <div class="card">
+          <label for="fx">병기 표기가 든 문장</label>
+          <textarea id="fx" rows="2" spellcheck="false">
+철수이(가) 학교(으)로 가서 친구은(는) 못 만나고 선생님을(를) 만났다</textarea
+          >
+          <div class="out">
+            <span class="lbl">결과</span><span id="fx-out"></span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>단어 하나 — <code>josa(word, form)</code></h2>
+        <p class="desc">
+          숫자·영어·괄호로 끝나는 단어도 독음 기준으로 판정합니다.
+        </p>
+        <div class="card">
+          <div class="row" style="margin-top: 0">
+            <div style="flex: 2 1 180px">
+              <label for="word">단어</label>
+              <input type="text" id="word" value="Google" spellcheck="false" />
+            </div>
+            <div>
+              <label for="form">조사</label>
+              <select id="form"></select>
+            </div>
+          </div>
+          <div class="chips" id="word-chips"></div>
+          <div class="out">
+            <span class="lbl">결과</span><span id="word-out"></span>
+          </div>
+          <div class="batchim" id="word-batchim"></div>
+        </div>
+      </section>
+
+      <footer>
+        zero dependencies · TypeScript · ESM + CJS ·
+        <a href="https://github.com/pm2start/josa-tag#i18next-플러그인"
+          >i18next 플러그인</a
+        >
+        포함 — <code>i18next.use(josaPostProcessor)</code> 한 줄이면 번역 JSON의
+        병기 표기가 자동 교정됩니다.
+      </footer>
+    </main>
+
+    <script src="./lib/index.global.js"></script>
+    <script>
+      const { josa, fix, getBatchim } = window.josaTag;
+      const $ = (id) => document.getElementById(id);
+
+      // ---- 1) 템플릿 + 값 ----
+      const tplDefaults = { name: "길동", item: "사과", city: "서울" };
+      const tplState = { ...tplDefaults };
+
+      function renderTplInputs() {
+        const keys = [
+          ...new Set(
+            [...$("tpl").value.matchAll(/\{([^{}\s]+)\}/g)].map((m) => m[1]),
+          ),
+        ];
+        const wrap = $("tpl-values");
+        wrap.innerHTML = "";
+        for (const key of keys) {
+          if (!(key in tplState)) tplState[key] = "";
+          const div = document.createElement("div");
+          const label = document.createElement("label");
+          label.textContent = `{${key}}`;
+          const input = document.createElement("input");
+          input.type = "text";
+          input.value = tplState[key];
+          input.addEventListener("input", () => {
+            tplState[key] = input.value;
+            renderTplOut();
+          });
+          div.append(label, input);
+          wrap.append(div);
+        }
+      }
+      function renderTplOut() {
+        $("tpl-out").textContent = fix($("tpl").value, tplState);
+      }
+      $("tpl").addEventListener("input", () => {
+        renderTplInputs();
+        renderTplOut();
+      });
+
+      // ---- 2) 문장 교정 ----
+      function renderFx() {
+        $("fx-out").textContent = fix($("fx").value);
+      }
+      $("fx").addEventListener("input", renderFx);
+
+      // ---- 3) 단어 + 조사 ----
+      const FORMS = [
+        "이/가",
+        "을/를",
+        "은/는",
+        "과/와",
+        "으로",
+        "아/야",
+        "이랑",
+        "이나",
+        "이라도",
+        "이에요",
+        "이야말로",
+        "으로부터",
+      ];
+      for (const f of FORMS) {
+        const opt = document.createElement("option");
+        opt.value = opt.textContent = f;
+        $("form").append(opt);
+      }
+      const SAMPLES = [
+        "길동",
+        "사과",
+        "서울",
+        "Google",
+        "game",
+        "레벨 3",
+        "아이폰 17",
+        "철수(님)",
+        "npm",
+      ];
+      for (const w of SAMPLES) {
+        const btn = document.createElement("button");
+        btn.textContent = w;
+        btn.addEventListener("click", () => {
+          $("word").value = w;
+          renderWord();
+        });
+        $("word-chips").append(btn);
+      }
+      const BATCHIM_LABEL = {
+        none: "받침 없음",
+        rieul: 'ㄹ 받침 — (으)로 계열에서 "로"',
+        other: "받침 있음",
+        unknown: "판정 불가 — 받침 없음으로 처리",
+      };
+      function renderWord() {
+        const word = $("word").value;
+        const form = $("form").value;
+        let out;
+        try {
+          out = josa(word, form);
+        } catch (e) {
+          out = e.message;
+        }
+        $("word-out").textContent = out;
+        $("word-batchim").textContent = word
+          ? `판정: ${BATCHIM_LABEL[getBatchim(word)]}`
+          : "";
+      }
+      $("word").addEventListener("input", renderWord);
+      $("form").addEventListener("change", renderWord);
+
+      renderTplInputs();
+      renderTplOut();
+      renderFx();
+      renderWord();
+    </script>
+  </body>
+</html>

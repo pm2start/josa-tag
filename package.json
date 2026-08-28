@@ -1,0 +1,62 @@
+{
+  "name": "josa-tag",
+  "version": "0.1.0",
+  "description": "한국어 조사(을/를, 이/가, 은/는…) 자동 선택 — 템플릿 리터럴 태그로. Korean particle (josa) selection with a template literal tag.",
+  "keywords": [
+    "korean",
+    "josa",
+    "조사",
+    "hangul",
+    "한국어",
+    "particle",
+    "i18n",
+    "i18next",
+    "template-literal",
+    "을를",
+    "이가",
+    "은는"
+  ],
+  "license": "MIT",
+  "author": "UVcat",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pm2start/josa-tag.git"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./i18next": {
+      "types": "./dist/i18next.d.ts",
+      "import": "./dist/i18next.js",
+      "require": "./dist/i18next.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup src/index.ts src/i18next.ts --format esm,cjs --dts --clean",
+    "build:docs": "tsup src/index.ts --format iife --global-name josaTag --out-dir docs/lib",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "i18next": "^26.4.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
